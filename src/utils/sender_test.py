@@ -7,7 +7,7 @@ import sys
 import time
 import unittest
 
-from .sender import TelemetrySender
+from .sender import TelemetrySender, EXIT_FLUSH_TIMEOUT
 
 
 class FakeTelemetryBackend:
@@ -84,8 +84,8 @@ class TelemetrySenderStress(unittest.TestCase):
                 "time.sleep(0.5)\n").format(package)
         start_time = time.time()
         subprocess.run([sys.executable, "-c", code], cwd=root_dir, check=True, timeout=60)
-        # the exit waits for the queued messages at most EXIT_FLUSH_TIMEOUT (3 sec)
-        self.assertLess(time.time() - start_time, 5.0)
+        # the exit waits for the queued messages at most EXIT_FLUSH_TIMEOUT
+        self.assertLess(time.time() - start_time, EXIT_FLUSH_TIMEOUT + 2.0)
 
     def test_messages_are_sent_at_exit(self):
         """

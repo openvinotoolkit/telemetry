@@ -7,13 +7,14 @@ import queue
 import threading
 import time
 import weakref
+from platform import system
 
 from ..backend.backend import TelemetryBackend
 from ..utils.message import Message
 
 MAX_QUEUE_SIZE = 1000
-# Maximum time to wait at the interpreter exit for the queued messages to be sent
-EXIT_FLUSH_TIMEOUT = 3.0
+# Maximum time to wait at the interpreter exit for the queued messages to be sent. Sending takes longer on Windows.
+EXIT_FLUSH_TIMEOUT = 8.0 if system() == 'Windows' else 3.0
 
 _senders = weakref.WeakSet()
 
