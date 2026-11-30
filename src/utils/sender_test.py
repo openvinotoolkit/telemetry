@@ -84,7 +84,28 @@ class TelemetrySenderStress(unittest.TestCase):
                 "time.sleep(0.5)\n").format(package)
         start_time = time.time()
         subprocess.run([sys.executable, "-c", code], cwd=root_dir, check=True, timeout=60)
-        self.assertLess(time.time() - start_time, 2.5)
+        # the exit waits for the queued messages at most EXIT_FLUSH_TIMEOUT (3 sec)
+        self.assertLess(time.time() - start_time, 5.0)
+
+    def test_messages_are_sent_at_exit(self):
+        """
+        Checks that the messages which are queued or being sent are not lost when the interpreter exits right after
+        sending them.
+        """
+        package = TelemetrySender.__module__.rsplit('.', 2)[0]
+        root_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        code = ("import time\n"
+                "from {}.utils.sender import TelemetrySender\n"
+                "class SlowBackend:\n"
+                "    def send(self, message):\n"
+                "        time.sleep(0.5)\n"
+                "        print('sent', flush=True)\n"
+                "tm = TelemetrySender(max_workers=4)\n"
+                "for _ in range(8):\n"
+                "    tm.send(SlowBackend(), None)\n").format(package)
+        result = subprocess.run([sys.executable, "-c", code], cwd=root_dir, check=True, timeout=60,
+                                stdout=subprocess.PIPE, universal_newlines=True)
+        self.assertEqual(result.stdout.split(), ['sent'] * 8)
 
     def test_check_send_after_shutdown(self):
         """

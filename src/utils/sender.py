@@ -1,21 +1,36 @@
 # Copyright (C) 2018-2026 Intel Corporation
 # SPDX-License-Identifier: Apache-2.0
 
+import atexit
 import os
 import queue
 import threading
+import time
+import weakref
 
 from ..backend.backend import TelemetryBackend
 from ..utils.message import Message
 
 MAX_QUEUE_SIZE = 1000
+# Maximum time to wait at the interpreter exit for the queued messages to be sent
+EXIT_FLUSH_TIMEOUT = 3.0
+
+_senders = weakref.WeakSet()
+
+
+@atexit.register
+def _flush_at_exit():
+    deadline = time.monotonic() + EXIT_FLUSH_TIMEOUT
+    for sender in list(_senders):
+        sender.flush(max(0.0, deadline - time.monotonic()))
 
 
 class TelemetrySender:
     """
     Sends messages from a pool of daemon worker threads. Unlike ThreadPoolExecutor, whose workers are joined (and
     process all queued messages) at the interpreter exit, daemon threads do not delay the exit if there is no Internet
-    connection.
+    connection. Instead, the queued messages are waited for at most EXIT_FLUSH_TIMEOUT at the exit, as the daemon
+    threads are killed then.
     """
 
     def __init__(self, max_workers=None):
@@ -28,6 +43,7 @@ class TelemetrySender:
         self._idle_workers = 0
         self._closed = False
         self._shutdown = False
+        _senders.add(self)
 
     def send(self, backend: TelemetryBackend, message: Message):
         with self._cond:
