@@ -400,4 +400,4 @@ class Telemetry(metaclass=SingletonMetaClass):
         """
         Returns version of telemetry library.
         """
-        return '2026.5.0'
+        return '2026.5.1'
