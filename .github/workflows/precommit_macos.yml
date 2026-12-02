@@ -1,0 +1,40 @@
+name: Precommit macOS
+on: [push, pull_request]
+
+permissions: read-all
+
+jobs:
+  Run_UT:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -p "*_test.py" ./
+
+  Build_Wheel:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade setuptools wheel
+
+      - name: Build wheel
+        run: |
+          python setup.py sdist bdist_wheel
+
+      - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: wheel_macos
+          path: ${{ github.workspace }}/**/*.whl
