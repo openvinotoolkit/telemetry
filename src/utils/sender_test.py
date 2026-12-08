@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import os
-import subprocess
+import subprocess  # nosec B404
 import sys
 import time
 import unittest
@@ -83,7 +83,7 @@ class TelemetrySenderStress(unittest.TestCase):
                 "    tm.send(HangingBackend(), None)\n"
                 "time.sleep(0.5)\n").format(package)
         start_time = time.time()
-        subprocess.run([sys.executable, "-c", code], cwd=root_dir, check=True, timeout=60)
+        subprocess.run([sys.executable, "-c", code], cwd=root_dir, check=True, timeout=60)  # nosec B603
         # the exit waits for the queued messages at most EXIT_FLUSH_TIMEOUT
         self.assertLess(time.time() - start_time, EXIT_FLUSH_TIMEOUT + 2.0)
 
@@ -103,7 +103,7 @@ class TelemetrySenderStress(unittest.TestCase):
                 "tm = TelemetrySender(max_workers=4)\n"
                 "for _ in range(8):\n"
                 "    tm.send(SlowBackend(), None)\n").format(package)
-        result = subprocess.run([sys.executable, "-c", code], cwd=root_dir, check=True, timeout=60,
+        result = subprocess.run([sys.executable, "-c", code], cwd=root_dir, check=True, timeout=60,  # nosec B603
                                 stdout=subprocess.PIPE, universal_newlines=True)
         self.assertEqual(result.stdout.split(), ['sent'] * 8)
 
