@@ -6,8 +6,6 @@ name: Bandit
 on:
   push:
   pull_request:
-  schedule:
-    - cron: '31 21 * * 6'
 
 permissions: read-all
 
