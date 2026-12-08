@@ -287,13 +287,13 @@ class GeneralTelemetryTest(unittest.TestCase):
                 GA4Backend.send = MagicMock()
 
                 # no consent file was created, home directory is read-only
-                os.chmod(test_dir, 0o555)
+                os.chmod(test_dir, 0o555)  # nosec B103
                 try:
                     tm = Telemetry()
                     tm.init("app", "version", "tid", backend='ga4', enable_opt_in_dialog=False)
                     tm.send_event("a", "b", "c", 3)
                 finally:
-                    os.chmod(test_dir, 0o755)
+                    os.chmod(test_dir, 0o755)  # nosec B103
 
                 # check that telemetry is not sent
                 self.assertFalse(tm.consent)
@@ -315,13 +315,13 @@ class GeneralTelemetryTest(unittest.TestCase):
 
                 # create consent file with 1 value, home directory is read-only
                 save_to_file(OptInChecker().consent_file(), "1")
-                os.chmod(test_dir, 0o555)
+                os.chmod(test_dir, 0o555)  # nosec B103
                 try:
                     tm = Telemetry()
                     tm.init("app", "version", "tid", backend='ga4', enable_opt_in_dialog=False)
                     tm.send_event("a", "b", "c", 3)
                 finally:
-                    os.chmod(test_dir, 0o755)
+                    os.chmod(test_dir, 0o755)  # nosec B103
 
                 # check that telemetry is sent (usage stats can't be stored in a read-only home)
                 tm.sender.force_shutdown(10)  # waits until the queued message is sent
